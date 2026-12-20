@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TOEIC Listening Part 3 &amp; Part 4 • EASY EDU No. 2 (Câu 32–100)</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="exam-features.css" />
   <link rel="stylesheet" href="review-mode.css" />
 </head>
 <body>
@@ -20,7 +21,7 @@
         <label for="studentNameInput">Họ và tên học viên <span class="required">*</span></label>
         <input id="studentNameInput" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" required />
         <p id="nameError" class="error-text hidden">Vui lòng nhập họ và tên hợp lệ (tối thiểu 2 ký tự).</p>
-        <button type="submit" class="btn btn-primary btn-full">Bắt đầu làm bài</button>
+        <button type="submit" class="btn btn-primary btn-full">Tiếp tục</button>
       </form>
       <div class="modal-footer">
         <button id="modalAdminBtn" type="button" class="modal-admin-link">Dành cho Giáo viên / Quản trị (Admin) &rarr;</button>
@@ -51,6 +52,8 @@
   <main class="container">
     <!-- TAB 1: STUDENT TEST -->
     <section id="testTab" class="tab-panel">
+      <div id="testStartGate" class="test-start-gate hidden"></div>
+
       <div class="progress-bar-card">
         <div class="part-filter-row">
           <div class="part-filter">
@@ -137,6 +140,8 @@
         </div>
 
         <div id="adminScoresPane">
+          <div id="adminEmailNotifySlot"></div>
+
           <div class="admin-header-row">
             <div>
               <h2>Bảng điểm học viên</h2>
@@ -171,11 +176,11 @@
             <table class="results-table">
               <thead>
                 <tr>
-                  <th>#</th><th>Họ và tên</th><th>Điểm</th><th>Tỉ lệ</th><th>Thời gian nộp</th><th>Nguồn</th>
+                  <th>#</th><th>Họ và tên</th><th>Điểm</th><th>Tỉ lệ</th><th>Thời lượng</th><th>Thời gian nộp</th><th>Nguồn</th>
                 </tr>
               </thead>
               <tbody id="resultsTableBody">
-                <tr><td colspan="6" class="empty-cell">Chưa có dữ liệu bài làm.</td></tr>
+                <tr><td colspan="7" class="empty-cell">Chưa có dữ liệu bài làm.</td></tr>
               </tbody>
             </table>
           </div>
@@ -203,6 +208,7 @@
 
   <script src="config.js"></script>
   <script src="data.js"></script>
+  <script src="exam-features.js"></script>
   <script src="app.js"></script>
   <script src="review-mode.js"></script>
 </body>
