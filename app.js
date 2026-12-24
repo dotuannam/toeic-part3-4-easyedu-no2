@@ -540,6 +540,7 @@ function doPost(e) {
   }
 
   function applyGradingReviewUI(chosenMap) {
+    const mode = EF && EF.getGradingMode ? EF.getGradingMode("default") : "show_answers";
     for (let n = Q_START; n <= Q_END; n++) {
       const correct = KEY[String(n)];
       const chosen = chosenMap[n] || null;
@@ -550,37 +551,57 @@ function doPost(e) {
         const lbl = $(`opt-${n}-${L}`);
         if (lbl) {
           lbl.classList.add("locked");
-          lbl.classList.remove("correct-answer", "wrong-selected");
+          lbl.classList.remove("correct-answer", "wrong-selected", "chosen-correct", "chosen-wrong");
         }
       });
 
       const card = $(`question-${n}`);
-      if (card) {
-        card.classList.remove("is-correct", "is-wrong");
-        card.classList.add(ok ? "is-correct" : "is-wrong");
-      }
+      if (card) card.classList.remove("is-correct", "is-wrong");
 
       const pill = $(`pill-${n}`);
-      if (pill) {
-        pill.classList.remove("answered", "correct", "wrong");
-        pill.classList.add(ok ? "correct" : "wrong");
-      }
-
-      const correctOpt = $(`opt-${n}-${correct}`);
-      if (correctOpt) correctOpt.classList.add("correct-answer");
-      if (!ok && chosen) {
-        const wrongOpt = $(`opt-${n}-${chosen}`);
-        if (wrongOpt) wrongOpt.classList.add("wrong-selected");
-      }
+      if (pill) pill.classList.remove("answered", "correct", "wrong");
 
       const fb = $(`feedback-${n}`);
-      if (fb) {
-        fb.classList.remove("hidden");
-        fb.textContent = ok
-          ? `✓ Chính xác (${correct})`
-          : chosen
-            ? `✗ Bạn chọn (${chosen}) — Đáp án đúng: (${correct})`
-            : `✗ Chưa chọn — Đáp án đúng: (${correct})`;
+      if (mode === "score_only") {
+        if (pill) pill.classList.toggle("answered", Boolean(chosen));
+        if (fb) {
+          fb.textContent = "";
+          fb.classList.add("hidden");
+        }
+        continue;
+      }
+
+      if (card) card.classList.add(ok ? "is-correct" : "is-wrong");
+      if (pill) pill.classList.add(ok ? "correct" : "wrong");
+
+      if (mode === "right_wrong_only") {
+        if (chosen) {
+          const chosenOpt = $(`opt-${n}-${chosen}`);
+          if (chosenOpt) chosenOpt.classList.add(ok ? "chosen-correct" : "chosen-wrong");
+        }
+        if (fb) {
+          fb.classList.remove("hidden");
+          fb.textContent = ok
+            ? `✓ Đúng — Bạn chọn (${chosen})`
+            : chosen
+              ? `✗ Sai — Bạn chọn (${chosen})`
+              : "✗ Sai — Chưa chọn đáp án";
+        }
+      } else {
+        const correctOpt = $(`opt-${n}-${correct}`);
+        if (correctOpt) correctOpt.classList.add("correct-answer");
+        if (!ok && chosen) {
+          const wrongOpt = $(`opt-${n}-${chosen}`);
+          if (wrongOpt) wrongOpt.classList.add("wrong-selected");
+        }
+        if (fb) {
+          fb.classList.remove("hidden");
+          fb.textContent = ok
+            ? `✓ Chính xác (${correct})`
+            : chosen
+              ? `✗ Bạn chọn (${chosen}) — Đáp án đúng: (${correct})`
+              : `✗ Chưa chọn — Đáp án đúng: (${correct})`;
+        }
       }
     }
   }
@@ -597,6 +618,16 @@ function doPost(e) {
     $("resultStudentName").textContent = sub.name || studentName;
     $("saveStatusText").textContent = sub.saveStatus || "Đã tự động lưu bài làm trên trình duyệt.";
     $("cloudStatusBadge").textContent = "Đã nộp bài";
+    const noteEl = document.querySelector("#resultBanner .muted-note");
+    if (noteEl) {
+      const mode = EF && EF.getGradingMode ? EF.getGradingMode("default") : "show_answers";
+      noteEl.textContent =
+        mode === "score_only"
+          ? "Chế độ hiện tại chỉ hiển thị tổng điểm bài làm."
+          : mode === "right_wrong_only"
+            ? "Kéo xuống để xem câu Đúng/Sai (đáp án đúng đang được ẩn)."
+            : "Kéo xuống để đối chiếu đáp án chi tiết: câu đúng tô xanh, câu sai tô đỏ kèm đáp án đúng.";
+    }
     $("resultBanner").classList.remove("hidden");
     $("submitBar").classList.add("hidden");
   }
@@ -954,6 +985,14 @@ function doPost(e) {
   });
 
   // ---------- Initialize ----------
+  if (EF && EF.onGradingModesUpdated) {
+    EF.onGradingModesUpdated(() => {
+      if (savedSubmission) {
+        applyGradingReviewUI(savedSubmission.selectedAnswers || selected);
+        showSubmittedBanner(savedSubmission);
+      }
+    });
+  }
   loadStudentSession();
   renderTest();
 })();
